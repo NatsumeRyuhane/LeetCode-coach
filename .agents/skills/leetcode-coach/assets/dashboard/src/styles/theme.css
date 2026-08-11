@@ -1,0 +1,214 @@
+@import 'tailwindcss';
+
+/**
+ * COACH HUD — GitHub Primer (dark) as the design system, with a data-viz palette
+ * validated against the Primer canvas rather than eyeballed.
+ *
+ * Rules this file enforces, from the brief: 1px line art only, no radii, no
+ * shadows, no soft gradients, strict grid. Every rule lives here so components
+ * stay declarative.
+ */
+@theme {
+  /* ── Primer dark surfaces & ink ─────────────────────────────────── */
+  --color-canvas: #010409; /* canvas.inset — the page plane */
+  --color-panel: #0d1117; /* canvas.default — every chart surface */
+  --color-subtle: #161b22; /* canvas.subtle — inset rows, empty heat cells */
+  --color-line: #30363d; /* border.default — structural hairlines */
+  --color-line-muted: #21262d; /* border.muted — grid, dividers */
+  --color-ink: #e6edf3; /* fg.default */
+  --color-ink-muted: #7d8590; /* fg.muted — labels, axes */
+  --color-ink-subtle: #6e7681; /* fg.subtle — de-emphasised */
+
+  /* ── Categorical: tag namespaces ────────────────────────────────────
+     3 slots, all-pairs validated on #0d1117 (worst CVD ΔE 8.6 protan,
+     worst normal-vision ΔE 21.1). Assign in fixed order, never cycle;
+     a 4th namespace folds into "other" rather than inventing a hue. */
+  --color-cat-structure: #2f81f7; /* slot 1 — blue */
+  --color-cat-technique: #1a7f37; /* slot 2 — green */
+  --color-cat-weakness: #c0871c; /* slot 3 — yellow */
+
+  /* ── Ordinal ramp: hint ladder L0→L4 (escalation) ───────────────── */
+  --color-hint-0: #693e00;
+  --color-hint-1: #845306;
+  --color-hint-2: #9e6a03;
+  --color-hint-3: #bb8009;
+  --color-hint-4: #d29922;
+
+  /* ── Ordinal ramp: magnitude (blue, light end clears 2:1) ───────── */
+  --color-seq-1: #0d419d;
+  --color-seq-2: #1158c7;
+  --color-seq-3: #1f6feb;
+  --color-seq-4: #388bfd;
+  --color-seq-5: #58a6ff;
+
+  /* ── Ordinal ramp: activity heat (Primer green) ─────────────────── */
+  --color-heat-0: #161b22; /* no activity — a surface, not a hue */
+  --color-heat-1: #11552b;
+  --color-heat-2: #196c2e;
+  --color-heat-3: #26a641;
+  --color-heat-4: #39d353;
+
+  /* ── Status (Primer semantic). Reserved — never a series colour.
+     Always shipped with a glyph + label, never colour alone. ─────── */
+  --color-ok: #3fb950; /* solved-optimal */
+  --color-attention: #d29922; /* solved-suboptimal */
+  --color-severe: #db6d28; /* revealed (L4) */
+  --color-danger: #f85149; /* unsolved */
+
+  /* ── Type ───────────────────────────────────────────────────────── */
+  --font-sans:
+    ui-sans-serif, -apple-system, BlinkMacSystemFont, 'Helvetica Neue', 'Segoe UI', Inter,
+    sans-serif;
+  --font-mono:
+    ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace;
+
+  /* Flat 2D UI: no rounding anywhere. */
+  --radius-none: 0px;
+}
+
+/* Hard reset of the decorative channels the brief rules out. */
+*,
+*::before,
+*::after {
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  text-shadow: none !important;
+}
+
+html {
+  color-scheme: dark;
+  background: var(--color-canvas);
+}
+
+body {
+  margin: 0;
+  background: var(--color-canvas);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  font-size: 13px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  font-synthesis-weight: none;
+}
+
+/* The page plane carries a faint 1px lattice — diegetic grid paper, hard-edged
+   stops only (no soft ramp). It sits behind panels and never competes. */
+.hud-lattice {
+  background-image:
+    repeating-linear-gradient(
+      to right,
+      var(--color-line-muted) 0 1px,
+      transparent 1px 64px
+    ),
+    repeating-linear-gradient(to bottom, var(--color-line-muted) 0 1px, transparent 1px 64px);
+  background-position: 0 0;
+  opacity: 0.32;
+}
+
+/* ── Micro-label: the Swiss caption used on every panel and axis ── */
+.hud-label {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  line-height: 1;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--color-ink-muted);
+}
+
+.hud-value {
+  font-family: var(--font-sans);
+  font-variant-numeric: proportional-nums; /* hero/stat figures stay proportional */
+  letter-spacing: -0.02em;
+}
+
+/* Table cells, axis ticks, timestamps — anything that must align vertically. */
+.hud-num {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Diegetic corner ticks: four 1px L-marks, drawn with borders on pseudo
+   elements so no extra DOM is needed. */
+.hud-ticks {
+  position: relative;
+}
+.hud-ticks::before,
+.hud-ticks::after {
+  content: '';
+  position: absolute;
+  width: 6px;
+  height: 6px;
+  pointer-events: none;
+  border-color: var(--color-ink-muted);
+  border-style: solid;
+}
+.hud-ticks::before {
+  top: -1px;
+  left: -1px;
+  border-width: 1px 0 0 1px;
+}
+.hud-ticks::after {
+  bottom: -1px;
+  right: -1px;
+  border-width: 0 1px 1px 0;
+}
+
+/* Unordered list items are marked by a 1px rule, not a bullet glyph — the same
+   line vocabulary as everything else. Ordered lists keep their numerals. */
+.markdown ul {
+  list-style: none;
+  padding-left: 0;
+}
+.markdown ul > li {
+  position: relative;
+  padding-left: 1rem;
+}
+.markdown ul > li::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0.72em;
+  width: 8px;
+  height: 1px;
+  background: var(--color-line);
+}
+.markdown ul ul {
+  margin-left: 0.875rem;
+}
+
+/* Focus ring: a hairline, consistent with everything else. */
+:where(a, button, [tabindex]):focus-visible {
+  outline: 1px solid var(--color-seq-5);
+  outline-offset: 1px;
+}
+
+::selection {
+  background: var(--color-seq-3);
+  color: #fff;
+}
+
+/* Scrollbars, trimmed to the same line vocabulary. */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-line) transparent;
+}
+*::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+*::-webkit-scrollbar-thumb {
+  background: var(--color-line);
+}
+*::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
