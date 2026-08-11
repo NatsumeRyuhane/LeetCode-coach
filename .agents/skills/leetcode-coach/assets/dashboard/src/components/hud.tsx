@@ -19,10 +19,19 @@ import { INK_MUTED } from '../lib/palette.ts';
 
 // ─────────────────────────────────────────────────────────── panel
 
+/**
+ * A panel with an optional table twin.
+ *
+ * The twin is a `table` prop rather than something the caller drops into
+ * `actions`, because the toggle button lives in the header while the table
+ * itself has to render in the body — passing one node for both is what keeps
+ * the two from being wired up in the wrong place.
+ */
 export function Panel({
   label,
   meta,
   actions,
+  table,
   children,
   className = '',
   bodyClassName = 'p-4',
@@ -30,20 +39,40 @@ export function Panel({
   label: string;
   meta?: ReactNode;
   actions?: ReactNode;
+  table?: ReactNode;
   children: ReactNode;
   className?: string;
   bodyClassName?: string;
 }) {
+  const [showTable, setShowTable] = useState(false);
+  const tableId = useId();
+
   return (
     <section className={`hud-ticks border border-line bg-panel ${className}`}>
       <header className="flex items-center justify-between gap-3 border-b border-line-muted px-3 py-2">
-        <h2 className="hud-label text-ink">{label}</h2>
-        <div className="flex items-center gap-3">
-          {meta ? <span className="hud-label">{meta}</span> : null}
+        <h2 className="hud-label shrink-0 text-ink">{label}</h2>
+        <div className="flex min-w-0 items-center gap-3">
+          {meta ? <span className="hud-label truncate whitespace-nowrap">{meta}</span> : null}
           {actions}
+          {table ? (
+            <button
+              type="button"
+              aria-expanded={showTable}
+              aria-controls={tableId}
+              onClick={() => setShowTable((v) => !v)}
+              className="hud-label shrink-0 border border-line-muted px-1.5 py-1 whitespace-nowrap hover:border-line hover:text-ink"
+            >
+              {showTable ? 'Hide table' : 'Table'}
+            </button>
+          ) : null}
         </div>
       </header>
       <div className={bodyClassName}>{children}</div>
+      {table && showTable ? (
+        <div id={tableId} className="border-t border-line-muted px-4 pt-3 pb-4">
+          {table}
+        </div>
+      ) : null}
     </section>
   );
 }
@@ -186,7 +215,7 @@ export function TableView({
   caption?: string;
 }) {
   return (
-    <div className="mt-3 max-h-64 overflow-auto border border-line-muted">
+    <div className="max-h-64 overflow-auto border border-line-muted">
       <table className="w-full border-collapse text-[11px]">
         {caption ? <caption className="hud-label px-2 py-1.5 text-left">{caption}</caption> : null}
         <thead className="sticky top-0 bg-subtle">
@@ -214,26 +243,6 @@ export function TableView({
         </tbody>
       </table>
     </div>
-  );
-}
-
-/** Disclosure that toggles a chart's table twin. */
-export function TableToggle({ children }: { children: ReactNode }) {
-  const [open, setOpen] = useState(false);
-  const id = useId();
-  return (
-    <>
-      <button
-        type="button"
-        aria-expanded={open}
-        aria-controls={id}
-        onClick={() => setOpen((v) => !v)}
-        className="hud-label border border-line-muted px-1.5 py-1 hover:border-line hover:text-ink"
-      >
-        {open ? 'Hide table' : 'Table'}
-      </button>
-      {open ? <div id={id}>{children}</div> : null}
-    </>
   );
 }
 

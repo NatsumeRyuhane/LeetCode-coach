@@ -27,7 +27,6 @@ import {
   Legend,
   Panel,
   StatTile,
-  TableToggle,
   TableView,
 } from '../components/hud.tsx';
 
@@ -183,13 +182,11 @@ export function Overview({
         <Panel
           label="Outcomes"
           meta={`${snapshot.sessions.length} DEBRIEFED`}
-          actions={
-            <TableToggle>
-              <TableView
-                columns={['outcome', 'sessions']}
-                rows={outcomeSegments.map((s) => [`${s.glyph} ${s.label}`, s.value])}
-              />
-            </TableToggle>
+          table={
+            <TableView
+              columns={['outcome', 'sessions']}
+              rows={outcomeSegments.map((s) => [`${s.glyph} ${s.label}`, s.value])}
+            />
           }
         >
           {outcomeSegments.length === 0 ? (
@@ -212,10 +209,8 @@ export function Overview({
         <Panel
           label="Hint ladder"
           meta="TIMES EMITTED"
-          actions={
-            <TableToggle>
-              <TableView columns={['level', 'count']} rows={hintBars.map((b) => [b.label, b.value])} />
-            </TableToggle>
+          table={
+            <TableView columns={['level', 'count']} rows={hintBars.map((b) => [b.label, b.value])} />
           }
         >
           {totals.hints === 0 ? (
@@ -235,13 +230,11 @@ export function Overview({
         <Panel
           label="Top tags"
           meta="BY SESSION COUNT"
-          actions={
-            <TableToggle>
-              <TableView
-                columns={['tag', 'namespace', 'count']}
-                rows={tagStats.map((t) => [t.tag, t.namespace, t.count])}
-              />
-            </TableToggle>
+          table={
+            <TableView
+              columns={['tag', 'namespace', 'count']}
+              rows={tagStats.map((t) => [t.tag, t.namespace, t.count])}
+            />
           }
         >
           {topTags.length === 0 ? (

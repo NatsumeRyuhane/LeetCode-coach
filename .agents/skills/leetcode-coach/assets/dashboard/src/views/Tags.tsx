@@ -12,7 +12,7 @@ import { fmtDate, type Derived, type TagStat } from '../lib/analytics.ts';
 import { INK_SUBTLE, OUTCOME_GLYPH, namespaceColor, outcomeColor } from '../lib/palette.ts';
 import type { Snapshot } from '../lib/types.ts';
 import { BarList } from '../components/charts.tsx';
-import { Chip, Empty, Legend, Panel, TableToggle, TableView } from '../components/hud.tsx';
+import { Chip, Empty, Legend, Panel, TableView } from '../components/hud.tsx';
 
 const NAMESPACE_ORDER = ['structure', 'technique', 'weakness'];
 
@@ -82,17 +82,15 @@ export function Tags({
               key={ns}
               label={`#${ns}`}
               meta={`${byNamespace.get(ns)?.length ?? 0} / ${registered} USED`}
-              actions={
-                <TableToggle>
-                  <TableView
-                    columns={['tag', 'sessions', 'last seen']}
-                    rows={(byNamespace.get(ns) ?? []).map((t) => [
-                      t.tag,
-                      t.count,
-                      fmtDate(t.lastSeen),
-                    ])}
-                  />
-                </TableToggle>
+              table={
+                <TableView
+                  columns={['tag', 'sessions', 'last seen']}
+                  rows={(byNamespace.get(ns) ?? []).map((t) => [
+                    t.tag,
+                    t.count,
+                    fmtDate(t.lastSeen),
+                  ])}
+                />
               }
             >
               {list.length === 0 ? (

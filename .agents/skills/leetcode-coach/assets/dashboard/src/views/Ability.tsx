@@ -12,7 +12,7 @@ import { Markdown } from '../lib/markdown.tsx';
 import { ACCENT, INK_SUBTLE, SEQUENTIAL } from '../lib/palette.ts';
 import { DIMENSIONS, LEVEL_NAMES, type Snapshot } from '../lib/types.ts';
 import { AbilityRadar, StepLine } from '../components/charts.tsx';
-import { Empty, Legend, Meter, Panel, TableToggle, TableView } from '../components/hud.tsx';
+import { Empty, Legend, Meter, Panel, TableView } from '../components/hud.tsx';
 
 const DIM_SHORT: Record<string, string> = {
   decomposition: 'DECOMP',
@@ -73,19 +73,17 @@ export function Ability({ snapshot, derived }: { snapshot: Snapshot; derived: De
           label="Dimensions"
           meta="LATEST LEVEL · TREND"
           bodyClassName="p-0"
-          actions={
-            <TableToggle>
-              <TableView
-                columns={['dimension', 'level', 'trend', 'assessments', 'latest evidence']}
-                rows={trends.map((t) => [
-                  title(t.dimension),
-                  t.latest ? `L${t.latest.level}` : '—',
-                  ARROW[t.direction],
-                  t.history.length,
-                  t.latest?.evidence ?? '—',
-                ])}
-              />
-            </TableToggle>
+          table={
+            <TableView
+              columns={['dimension', 'level', 'trend', 'assessments', 'latest evidence']}
+              rows={trends.map((t) => [
+                title(t.dimension),
+                t.latest ? `L${t.latest.level}` : '—',
+                ARROW[t.direction],
+                t.history.length,
+                t.latest?.evidence ?? '—',
+              ])}
+            />
           }
         >
           <ul>

@@ -35,7 +35,6 @@ import {
   Legend,
   Panel,
   StatTile,
-  TableToggle,
   TableView,
 } from '../components/hud.tsx';
 
@@ -359,21 +358,19 @@ export function SessionDetail({
       <Panel
         label="Timeline"
         meta={`ELAPSED ACTIVE ${fmtClock(span)}`}
-        actions={
-          <TableToggle>
-            <TableView
-              columns={['at', 'clock', 'type', 'state', 'level', 'pause before', 'note']}
-              rows={marks.map((m) => [
-                fmtClock(m.at),
-                fmtTime(m.ts),
-                `${m.glyph} ${m.type}`,
-                m.state ?? '—',
-                m.level ?? '—',
-                m.gapS ? fmtDuration(m.gapS) : '—',
-                m.note ?? '—',
-              ])}
-            />
-          </TableToggle>
+        table={
+          <TableView
+            columns={['at', 'clock', 'type', 'state', 'level', 'pause before', 'note']}
+            rows={marks.map((m) => [
+              fmtClock(m.at),
+              fmtTime(m.ts),
+              `${m.glyph} ${m.type}`,
+              m.state ?? '—',
+              m.level ?? '—',
+              m.gapS ? fmtDuration(m.gapS) : '—',
+              m.note ?? '—',
+            ])}
+          />
         }
       >
         {marks.length === 0 ? (
@@ -399,13 +396,11 @@ export function SessionDetail({
         <Panel
           label="Time in state"
           meta="ACTIVE SECONDS"
-          actions={
-            <TableToggle>
-              <TableView
-                columns={['state', 'active']}
-                rows={stateBars.map((b) => [b.label, fmtDuration(b.value)])}
-              />
-            </TableToggle>
+          table={
+            <TableView
+              columns={['state', 'active']}
+              rows={stateBars.map((b) => [b.label, fmtDuration(b.value)])}
+            />
           }
         >
           {stateBars.length === 0 ? (
@@ -418,17 +413,15 @@ export function SessionDetail({
         <Panel
           label="Hint response latency"
           meta="SECONDS TO NEXT MOVE"
-          actions={
-            <TableToggle>
-              <TableView
-                columns={['level', 'response', 'note']}
-                rows={session.hintLatency.map((h) => [
-                  h.level ?? '—',
-                  h.responseS === null ? '—' : fmtDuration(h.responseS),
-                  h.note ?? '—',
-                ])}
-              />
-            </TableToggle>
+          table={
+            <TableView
+              columns={['level', 'response', 'note']}
+              rows={session.hintLatency.map((h) => [
+                h.level ?? '—',
+                h.responseS === null ? '—' : fmtDuration(h.responseS),
+                h.note ?? '—',
+              ])}
+            />
           }
         >
           {session.hintLatency.length === 0 ? (

@@ -16,7 +16,7 @@ import {
 import { ACCENT, INK_SUBTLE, hintColor, seqStep } from '../lib/palette.ts';
 import { PROTOCOL_STATES } from '../lib/types.ts';
 import { BarList, LatencyStrip } from '../components/charts.tsx';
-import { Empty, Legend, Panel, StatTile, TableToggle, TableView } from '../components/hud.tsx';
+import { Empty, Legend, Panel, StatTile, TableView } from '../components/hud.tsx';
 
 /** Buckets chosen to match how SKILL.md reads a pause, not by even spacing. */
 const LATENCY_BUCKETS: { label: string; max: number; read: string }[] = [
@@ -132,17 +132,15 @@ export function Timing({
         <Panel
           label="Time in state"
           meta="ALL SESSIONS · PROTOCOL ORDER"
-          actions={
-            <TableToggle>
-              <TableView
-                columns={['state', 'active', 'share']}
-                rows={stateBars.map((b) => [
-                  b.label,
-                  fmtDuration(b.value),
-                  `${Math.round((b.value / Math.max(1, totals.activeSeconds)) * 100)}%`,
-                ])}
-              />
-            </TableToggle>
+          table={
+            <TableView
+              columns={['state', 'active', 'share']}
+              rows={stateBars.map((b) => [
+                b.label,
+                fmtDuration(b.value),
+                `${Math.round((b.value / Math.max(1, totals.activeSeconds)) * 100)}%`,
+              ])}
+            />
           }
         >
           {stateBars.length === 0 ? (
@@ -162,13 +160,11 @@ export function Timing({
         <Panel
           label="Hint response distribution"
           meta="SECONDS TO NEXT MOVE"
-          actions={
-            <TableToggle>
-              <TableView
-                columns={['bucket', 'hints', 'reads as']}
-                rows={buckets.map((b) => [b.label, b.count, b.read])}
-              />
-            </TableToggle>
+          table={
+            <TableView
+              columns={['bucket', 'hints', 'reads as']}
+              rows={buckets.map((b) => [b.label, b.count, b.read])}
+            />
           }
         >
           {hintLatencies.length === 0 ? (
@@ -207,16 +203,14 @@ export function Timing({
         <Panel
           label="Active time per session"
           meta="LAST 14"
-          actions={
-            <TableToggle>
-              <TableView
-                columns={['session', 'active', 'wall']}
-                rows={sessions
-                  .slice()
-                  .reverse()
-                  .map((s) => [s.key, fmtDuration(s.activeSeconds), fmtDuration(s.wallSeconds)])}
-              />
-            </TableToggle>
+          table={
+            <TableView
+              columns={['session', 'active', 'wall']}
+              rows={sessions
+                .slice()
+                .reverse()
+                .map((s) => [s.key, fmtDuration(s.activeSeconds), fmtDuration(s.wallSeconds)])}
+            />
           }
         >
           {perSession.length === 0 ? (
