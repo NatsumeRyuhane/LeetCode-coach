@@ -61,28 +61,69 @@ the debrief numbers is worse than no dashboard.
 
 ## Design
 
-GitHub Primer (dark) as the design system, flat 2D game-UI treatment: 1px line
-art, strict grid, no radii, no shadows, no soft gradients.
+GitHub Primer as the design system, flat 2D game-UI treatment: 1px line art,
+strict grid, no radii, no shadows, no soft gradients.
 
-Chart colour is computed, not chosen by eye. Each set below was run through the
-dataviz skill's `validate_palette.js` against the Primer canvas `#0d1117`:
+**Light and dark.** Light is the default; the header toggle switches and the
+choice persists in `localStorage`. `prefers-color-scheme` is deliberately *not*
+consulted, so the record looks the same on every machine it is opened on;
+`index.html` applies the stored choice before first paint to avoid a flash.
 
-| Role | Values | Result |
+### How colour is wired
+
+`src/lib/primer.ts` holds the Primer primitives for both themes — numbered
+`scale` ramps plus the semantic `color` roles — structured after
+`primer/github-vscode-theme`'s `getTheme`, with values picked in the order that
+theme documents:
+
+1. **Semantic role** — `color.fg.default`, `color.border.muted` ← prefer
+2. **Scale step** — `scale.blue[4]` ← when no role fits
+3. **Literal hex** — exceptions only, with a comment saying why
+
+`src/styles/theme.css` mirrors those as CSS custom properties per theme (each
+annotated with its source), and `src/lib/palette.ts` hands components
+`var(--token)` references rather than hex — so switching themes is pure CSS with
+no re-render. That works in SVG presentation attributes (`fill={ACCENT}`) as
+well as inline styles, because presentation attributes resolve as CSS
+declarations.
+
+`primer.ts` is the source of truth but is not what paints the page. **Change a
+value there and change it in `theme.css` too.**
+
+### The validated sets
+
+Colour is computed, not chosen by eye. Every set was run through the dataviz
+skill's `validate_palette.js` against its own surface. The dark palette is a
+separately selected set, never an automatic inversion:
+
+| Role | Light (on `#ffffff`) | Dark (on `#0d1117`) |
 |---|---|---|
-| Categorical (tag namespaces) | `#2f81f7` `#1a7f37` `#c0871c` | all-pairs PASS — CVD ΔE 8.6, normal-vision ΔE 21.1 |
-| Ordinal — hint ladder L0→L4 | `#693e00`…`#d29922` | PASS — monotone L, light end 2.06:1 |
-| Ordinal — magnitude | `#0d419d`…`#58a6ff` | PASS — light end 2.04:1 |
-| Ordinal — activity heat | `#11552b`…`#39d353` | PASS — light end 2.13:1 |
-| Status (outcomes) | Primer semantic fg | reserved; always shipped with a glyph + label |
+| Categorical (tag namespaces) | `blue[5]` `green[6]` `yellow[4]` — CVD ΔE **17.4**, normal-vision 26.6 | `blue[4]` `green[5]` `yellow[2]` — CVD ΔE **19.2**, normal-vision 28.4 |
+| Ordinal — hint ladder L0→L4 | `yellow[3…7]` — light end 2.24:1 | `yellow[7…3]` — light end 2.06:1 |
+| Ordinal — magnitude | `blue[3…7]` — light end 2.37:1 | `blue[7…3]` — light end 2.04:1 |
+| Ordinal — activity heat | `green[3…7]` — light end 2.28:1 | `green[7…3]` — light end 2.06:1 |
+| Status (outcomes) | `success.fg` `attention.fg` `severe.fg` `danger.fg` | same roles, dark values |
 
-Two consequences worth knowing before editing `palette.ts`:
+Ordinal ramps are ordered by **magnitude, not lightness**: light→dark on the
+light theme, dark→light on the dark one. In both, *more* is further from the
+surface. The activity heat's zero step is `canvas.subtle` — "no activity" is a
+surface, not a hue step, so an empty day never reads as a low value.
 
-- **There are only three categorical slots.** Past three this palette no longer
-  clears the all-pairs CVD floor, so a fourth tag namespace folds into a neutral
+### Three things to know before editing `palette.ts`
+
+- **Chart marks use scale steps, not `.fg` roles.** Primer's `.fg` values are
+  tuned for text contrast: most sit outside the viz lightness band, and some
+  pairs collapse under CVD simulation — dark `success.fg` vs `attention.fg`
+  measures ΔE 5.1 (protan), below even the 6.0 floor.
+- **Dark `scale.yellow[2]` breaks the lightness band on purpose** (L 0.79 vs a
+  0.67 top). Every in-band all-Primer alternative lands in the 6–8 CVD warn
+  band (best measured 6.3), legal only with mandatory secondary encoding —
+  trading a consistency guideline for a hard accessibility gate is the right way
+  round. It is `yellow[2]` and not `yellow[3]` because `yellow[3]` *is*
+  `attention.fg`, and a series colour must never double as a status token.
+- **There are only three categorical slots.** Past three, neither theme's trio
+  clears the all-pairs floor, so a fourth tag namespace folds into a neutral
   `other` rather than getting a generated hue.
-- **Primer's `.fg` steps are tuned for text, not marks** — most sit above the
-  dark-mode lightness band (L 0.48–0.67). The values above are stepped down into
-  it. Re-run the validator if you change any of them.
 
 Every chart has a table twin behind the `Table` toggle, and tooltips only ever
 enhance a value that is already reachable another way.

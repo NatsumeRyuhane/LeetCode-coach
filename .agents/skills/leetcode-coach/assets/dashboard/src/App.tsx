@@ -9,6 +9,7 @@ import { useMemo } from 'react';
 
 import { Empty, Panel, TooltipProvider } from './components/hud.tsx';
 import { derive } from './lib/analytics.ts';
+import { useTheme } from './lib/useTheme.ts';
 import { useHashRoute, useSnapshot } from './lib/useSnapshot.ts';
 import { Ability } from './views/Ability.tsx';
 import { Overview } from './views/Overview.tsx';
@@ -27,6 +28,7 @@ const NAV = [
 export default function App() {
   const { data, error, loading, refreshing, reload } = useSnapshot();
   const [route, go] = useHashRoute();
+  const [theme, toggleTheme] = useTheme();
 
   const derived = useMemo(() => (data ? derive(data) : undefined), [data]);
 
@@ -64,6 +66,14 @@ export default function App() {
                   />
                   {error ? 'LINK DOWN' : refreshing ? 'SYNC' : 'LIVE'}
                 </span>
+                <button
+                  type="button"
+                  onClick={toggleTheme}
+                  aria-label={`Switch to ${theme === 'dark' ? 'light' : 'dark'} theme`}
+                  className="hud-label border border-line-muted px-2 py-1 hover:border-line hover:text-ink"
+                >
+                  {theme === 'dark' ? '☀ Light' : '☾ Dark'}
+                </button>
                 <button
                   type="button"
                   onClick={reload}
