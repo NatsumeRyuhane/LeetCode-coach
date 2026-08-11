@@ -182,3 +182,7 @@ db/, NOTES.md, TAGS.md             this repo's (currently empty) training record
   plain HTTP clients. The documented query deliberately omits `topicTags` and `hints`,
   which would hand over the answer.
 - Commits follow [Conventional Commits](https://www.conventionalcommits.org/).
+
+## License
+
+[MIT](LICENSE).
