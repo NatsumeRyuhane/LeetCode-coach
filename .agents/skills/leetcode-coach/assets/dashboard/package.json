@@ -9,7 +9,9 @@
     "demo": "COACH_DEMO=1 vite",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "fixture": "node scripts/make-demo-fixture.mjs",
+    "check-parity": "node scripts/check-parity.mjs"
   },
   "dependencies": {
     "react": "^19.1.1",
